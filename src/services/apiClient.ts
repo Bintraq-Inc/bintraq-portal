@@ -58,7 +58,7 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
 }
 
 async function parseError(response: Response): Promise<ApiError> {
-  let payload: unknown = null;
+  let payload: unknown;
   try {
     payload = await response.json();
   } catch {

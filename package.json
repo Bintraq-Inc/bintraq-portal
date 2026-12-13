@@ -14,30 +14,30 @@
   },
   "dependencies": {
     "@emnapi/core": "^1.9.2",
-    "@emnapi/runtime": "^1.9.2",
+    "@emnapi/runtime": "^1.10.0",
     "lucide-react": "^1.89.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
     "react-router-dom": "^7.14.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.1",
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/vite": "^4.2.2",
-    "@types/node": "^25.5.2",
+    "@types/node": "^25.6.0",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
-    "eslint": "9.39.4",
-    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint": "10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
-    "globals": "^17.4.0",
+    "globals": "^17.5.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "prettier": "^3.10.2",
     "tailwindcss": "^4.2.2",
     "typescript": "6.0.2",
-    "typescript-eslint": "^8.56.0",
+    "typescript-eslint": "^8.58.2",
     "vite": "^8.0.4"
   },
   "lint-staged": {
@@ -48,7 +48,7 @@
   },
   "overrides": {
     "minimatch": "^10.2.1",
-    "eslint": "9.39.4",
+    "eslint": "10.2.0",
     "typescript": "6.0.2"
   }
 }
