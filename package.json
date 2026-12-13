@@ -15,6 +15,7 @@
   "dependencies": {
     "@emnapi/core": "^1.9.2",
     "@emnapi/runtime": "^1.9.2",
+    "lucide-react": "^1.89.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.14.0"
@@ -33,6 +34,7 @@
     "globals": "^17.4.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4.2.2",
     "typescript": "6.0.2",
     "typescript-eslint": "^8.56.0",

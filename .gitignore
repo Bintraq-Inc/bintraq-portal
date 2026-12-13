@@ -34,3 +34,11 @@ dist-ssr
 
 # Testing
 coverage
+
+.env
+AGENTS.md
+Backend.md
+Frontend.md
+INFRASTRUCTURE.md
+QUALITY-ASSURANCE.md
+UI_Rebuild_Prompt.md
