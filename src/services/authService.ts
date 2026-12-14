@@ -1,19 +1,21 @@
 import { apiRequest, ApiError } from '@/services/apiClient';
-import type { AuthUser, LoginCredentials, Permission, UserRole } from '@/types/Auth.types';
+import type { AuthUser, LoginCredentials, Permission } from '@/types/Auth.types';
+import { normalizeRole, ROLE_PERMISSIONS } from '@/utils/roleRouting';
 
 interface MeResponse {
   username: string;
   display_name?: string;
-  role: UserRole;
-  permissions: Permission[];
+  role: string;
+  permissions?: Permission[];
 }
 
 function fromMe(me: MeResponse): AuthUser {
+  const role = normalizeRole(me.role);
   return {
     username: me.username,
     displayName: me.display_name || me.username,
-    role: me.role,
-    permissions: me.permissions,
+    role,
+    permissions: [...new Set([...ROLE_PERMISSIONS[role], ...(me.permissions ?? [])])],
   };
 }
 

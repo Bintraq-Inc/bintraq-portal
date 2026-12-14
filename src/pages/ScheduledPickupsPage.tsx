@@ -5,6 +5,7 @@ import { TruncatedText } from '@/components/common/DataTable';
 import { DeleteAction } from '@/components/features/RowActions';
 import { DetailList } from '@/components/common/RecordDetailDrawer';
 import { PickupEditAction } from '@/components/features/PickupEditAction';
+import { ReceiptAction } from '@/components/features/ReceiptAction';
 import { RecordListPage } from '@/components/features/RecordListPage';
 import type { FilterField } from '@/components/common/FilterToolbar';
 import { wastePickupService } from '@/services/resources';
@@ -78,6 +79,20 @@ export function ScheduledPickupsPage(): ReactElement {
       renderActions={(row, { refetch }) => (
         <>
           <PickupEditAction pickup={row} onDone={refetch} />
+          <ReceiptAction
+            receipt={{
+              kind: 'Pickup payment',
+              number: `PU-${row.id}`,
+              phone: formatPhone(row.phone),
+              description: `${row.waste_type} pickup for ${row.name}`,
+              amount: row.pickup_amount,
+              currency: row.currency,
+              details: [
+                { label: 'Address', value: row.address },
+                { label: 'Pickup slot', value: `${row.pickup_day}, ${row.pickup_time}` },
+              ],
+            }}
+          />
           <DeleteAction
             recordName={`pickup for ${row.name} (${formatPhone(row.phone)})`}
             remove={() => wastePickupService.remove(row.id)}

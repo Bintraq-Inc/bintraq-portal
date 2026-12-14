@@ -1,7 +1,7 @@
-export type UserRole = 'admin' | 'operator' | 'viewer';
+export type UserRole = 'super_admin' | 'cashier' | 'staff';
 
 /** Permissions the UI uses to shape controls. The API remains authoritative. */
-export type Permission = 'records.edit' | 'records.delete' | 'monitoring.view';
+export type Permission = 'records.edit' | 'records.delete' | 'monitoring.view' | 'billing.manage';
 
 export interface AuthUser {
   username: string;

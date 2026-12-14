@@ -11,12 +11,14 @@ import { API_BASE_URL } from '@/services/apiClient';
 import type { Permission } from '@/types/Auth.types';
 import { JUBA_TIME_ZONE } from '@/utils/formatters';
 import { FRESHNESS_RECENT_MAX_MINUTES, FRESHNESS_STALE_MAX_MINUTES } from '@/utils/freshness';
+import { ROLE_LABELS } from '@/utils/roleRouting';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, getPageSize, resetPreferences, setPageSize } from '@/utils/preferences';
 
 const PERMISSION_LABELS: Record<Permission, string> = {
   'records.edit': 'Edit records and change statuses',
   'records.delete': 'Delete records',
   'monitoring.view': 'View dustbins and bin status logs',
+  'billing.manage': 'Manage subscriptions, payments and billing exports',
 };
 
 function Section({
@@ -82,7 +84,7 @@ export function SettingsPage(): ReactElement {
           <InfoList
             items={[
               { label: 'Username', value: user?.username },
-              { label: 'Role', value: <span className="capitalize">{user?.role}</span> },
+              { label: 'Role', value: user ? (ROLE_LABELS[user.role] ?? user.role) : '' },
               {
                 label: 'What your role allows',
                 value:

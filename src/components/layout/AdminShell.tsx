@@ -13,7 +13,9 @@ const COLLAPSE_KEY = 'bintraq-sidebar-collapsed';
 function Brand({ showLabel }: { showLabel: boolean }): ReactElement {
   return (
     <div className={`flex h-16 items-center gap-3 border-b border-white/10 px-4 ${showLabel ? '' : 'justify-center'}`}>
-      <img src="/bintraq-logo.png" alt="" className="size-8 rounded-md bg-white p-0.5" />
+      <span aria-hidden="true" className="size-10 shrink-0 overflow-hidden rounded-md bg-white">
+        <img src="/bintraq-logo.png" alt="" className="h-full w-auto max-w-none" />
+      </span>
       {showLabel && <span className="text-lg font-semibold text-white">Bintraq</span>}
     </div>
   );
