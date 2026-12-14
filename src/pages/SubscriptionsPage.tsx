@@ -6,6 +6,7 @@ import { DetailList } from '@/components/common/RecordDetailDrawer';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { RecordListPage } from '@/components/features/RecordListPage';
 import { DeleteAction, StatusChangeAction } from '@/components/features/RowActions';
+import { ReceiptAction } from '@/components/features/ReceiptAction';
 import { allowedChoices, SUBSCRIPTION_STATE_CHOICES, subscriptionService } from '@/services/resources';
 import type { Subscription } from '@/types/Records.types';
 import { SECTORS, SUBSCRIPTION_PLANS } from '@/utils/choices';
@@ -80,6 +81,23 @@ export function SubscriptionsPage(): ReactElement {
       }}
       renderActions={(row, { refetch }) => (
         <>
+          <ReceiptAction
+            receipt={{
+              kind: 'Subscription',
+              number: `SUB-${row.id}`,
+              phone: formatPhone(row.phone),
+              description: `${row.plan} plan`,
+              amount: row.amount,
+              currency: row.currency,
+              details: [
+                { label: 'Sector', value: row.sector ?? '—' },
+                {
+                  label: 'Period',
+                  value: `${formatJubaDate(row.start_date)} – ${row.end_date ? formatJubaDate(row.end_date) : 'open'}`,
+                },
+              ],
+            }}
+          />
           <StatusChangeAction
             recordName={`subscription for ${formatPhone(row.phone)}`}
             currentValue={row.active}
@@ -88,6 +106,7 @@ export function SubscriptionsPage(): ReactElement {
             update={(active) => subscriptionService.update(row.id, { active: active as Subscription['active'] })}
             successMessage={(label) => `Subscription set to ${label.toLowerCase()}.`}
             onDone={refetch}
+            permission="billing.manage"
           />
           <DeleteAction
             recordName={`subscription for ${formatPhone(row.phone)}`}

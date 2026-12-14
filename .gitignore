@@ -25,9 +25,8 @@ dist-ssr
 
 .github/*
 # Environment files
-.env.local
-.env.production
-.env*.local
+.env*
+!.env.example
 
 # TypeScript
 *.tsbuildinfo

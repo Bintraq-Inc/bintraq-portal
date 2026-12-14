@@ -15,8 +15,9 @@ import { useQuery } from '@/hooks/useQuery';
 import { dustbinService, getAnalyticsOverview, getAnalyticsSeries, missedPickupService } from '@/services/resources';
 import { formatJubaDateTime, formatPhone } from '@/utils/formatters';
 import { getFreshness } from '@/utils/freshness';
+import { getRoleScopedPath } from '@/utils/roleRouting';
 
-function Panel({
+export function Panel({
   title,
   description,
   link,
@@ -157,7 +158,8 @@ function SeriesPanels({ range }: { range: DateRange }): ReactElement {
   );
 }
 
-function OpenMissedPanel(): ReactElement {
+export function OpenMissedPanel(): ReactElement {
+  const { user } = useAuth();
   const { data, error, status, refetch } = useQuery(['dash-missed'], (signal) =>
     missedPickupService.list({ page: 1, pageSize: 5, filters: { status: 'pending' } }, signal),
   );
@@ -165,7 +167,10 @@ function OpenMissedPanel(): ReactElement {
     <Panel
       title="Missed pickups needing attention"
       description="Most recent reports that are still pending."
-      link={{ to: '/admin/missed-pickups?status=pending', label: 'View all pending' }}
+      link={{
+        to: `${getRoleScopedPath(user?.role ?? 'super_admin', '/admin/missed-pickups')}?status=pending`,
+        label: 'View all pending',
+      }}
     >
       {!data && status === 'loading' ? (
         <TableSkeleton rows={3} columns={3} />
@@ -193,7 +198,8 @@ function OpenMissedPanel(): ReactElement {
   );
 }
 
-function BinFreshnessPanel(): ReactElement {
+export function BinFreshnessPanel(): ReactElement {
+  const { user } = useAuth();
   const { data, error, status, refetch } = useQuery(['dash-bins'], (signal) =>
     dustbinService.list({ page: 1, pageSize: 100, filters: {} }, signal),
   );
@@ -202,7 +208,7 @@ function BinFreshnessPanel(): ReactElement {
     <Panel
       title="Bins without a recent reading"
       description="Bins whose last reading is stale, offline or missing. This is data freshness, not a fullness alert."
-      link={{ to: '/admin/dustbins', label: 'View dustbins' }}
+      link={{ to: getRoleScopedPath(user?.role ?? 'super_admin', '/admin/dustbins'), label: 'View dustbins' }}
     >
       {!data && status === 'loading' ? (
         <TableSkeleton rows={3} columns={3} />

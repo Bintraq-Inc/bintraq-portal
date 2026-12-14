@@ -5,7 +5,8 @@ import { Button } from '@/components/common/Button';
 import { TableSkeleton } from '@/components/common/LoadingSkeleton';
 import { ErrorState, PermissionNotice } from '@/components/common/States';
 import { useAuth } from '@/hooks/useAuth';
-import type { Permission } from '@/types/Auth.types';
+import type { Permission, UserRole } from '@/types/Auth.types';
+import { getRoleHomePage } from '@/utils/roleRouting';
 
 /** Blocks unauthenticated users; ended sessions are explained on the sign-in page. */
 export function RequireAuth(): ReactElement {
@@ -45,6 +46,22 @@ export function RequireAuth(): ReactElement {
   return <Outlet />;
 }
 
+/** Shows an access notice when the signed-in role is not one of the allowed roles. */
+export function RequireRole({ roles, children }: { roles: UserRole[]; children: ReactNode }): ReactElement {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  if (!user || !roles.includes(user.role)) {
+    return (
+      <PermissionNotice
+        action={
+          <Button onClick={() => navigate(user ? getRoleHomePage(user.role) : '/login')}>Back to my home page</Button>
+        }
+      />
+    );
+  }
+  return <>{children}</>;
+}
+
 /** Shows an access notice instead of the page when the role lacks a permission. */
 export function RequirePermission({
   permission,
@@ -53,11 +70,15 @@ export function RequirePermission({
   permission: Permission;
   children: ReactNode;
 }): ReactElement {
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const navigate = useNavigate();
   if (!can(permission)) {
     return (
-      <PermissionNotice action={<Button onClick={() => navigate('/admin/dashboard')}>Back to dashboard</Button>} />
+      <PermissionNotice
+        action={
+          <Button onClick={() => navigate(user ? getRoleHomePage(user.role) : '/login')}>Back to dashboard</Button>
+        }
+      />
     );
   }
   return <>{children}</>;

@@ -9,6 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useMutation } from '@/hooks/useMutation';
 import { useToast } from '@/hooks/useToast';
 import type { Choice } from '@/services/resources';
+import type { Permission } from '@/types/Auth.types';
 
 /** Delete with a confirmation that names the record. Hidden without records.delete. */
 export function DeleteAction({
@@ -82,6 +83,7 @@ export function StatusChangeAction({
   successMessage,
   onDone,
   label = 'Change status',
+  permission = 'records.edit',
 }: {
   recordName: string;
   currentValue: string;
@@ -91,6 +93,8 @@ export function StatusChangeAction({
   successMessage: (newLabel: string) => string;
   onDone: () => void;
   label?: string;
+  /** Permission required to see the action; billing screens use billing.manage. */
+  permission?: Permission;
 }): ReactElement | null {
   const { can } = useAuth();
   const { notify } = useToast();
@@ -102,7 +106,7 @@ export function StatusChangeAction({
     return value;
   });
 
-  if (!can('records.edit')) return null;
+  if (!can(permission)) return null;
 
   if (options.length === 0) {
     return (

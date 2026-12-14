@@ -5,6 +5,7 @@ import { ChevronDown, LogOut, Menu, PanelLeftClose, PanelLeftOpen, User } from '
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { JUBA_TIME_ZONE } from '@/utils/formatters';
+import { ROLE_LABELS } from '@/utils/roleRouting';
 
 export interface TopBarProps {
   onOpenMenu: () => void;
@@ -92,7 +93,9 @@ export function TopBar({ onOpenMenu, onToggleSidebar, sidebarCollapsed }: TopBar
             >
               <div className="border-b border-line-200 px-3 py-2">
                 <p className="text-sm font-medium">{user?.displayName}</p>
-                <p className="text-xs capitalize text-ink-500">Role: {user?.role}</p>
+                <p className="text-xs capitalize text-ink-500">
+                  Role: {user ? (ROLE_LABELS[user.role] ?? user.role) : ''}
+                </p>
               </div>
               <button
                 type="button"
