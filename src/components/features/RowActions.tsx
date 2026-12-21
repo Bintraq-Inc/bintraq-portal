@@ -161,14 +161,10 @@ export function StatusChangeAction({
         <p>
           <strong className="text-ink-950">{recordName}</strong>
         </p>
-        <p className="flex items-center gap-2" aria-live="polite">
-          <span className="rounded-full bg-neutral-soft px-2.5 py-0.5 text-xs font-medium text-neutral">
-            Current: {currentLabel}
-          </span>
+        <p className="flex flex-wrap items-center gap-2" aria-live="polite">
+          <span className="dash-status neutral">Current: {currentLabel}</span>
           <ArrowRight className="size-4" aria-hidden="true" />
-          <span className="rounded-full bg-brand-050 px-2.5 py-0.5 text-xs font-medium text-brand-700">
-            Requested: {nextLabel || 'not selected'}
-          </span>
+          <span className="dash-status info">Requested: {nextLabel || 'not selected'}</span>
         </p>
         <SelectField
           label="New status"

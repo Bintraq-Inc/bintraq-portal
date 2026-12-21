@@ -12,7 +12,7 @@ export function NotFoundPage(): ReactElement {
   const navigate = useNavigate();
   const { user } = useAuth();
   return (
-    <div className="rounded-[10px] border border-line-200 bg-surface">
+    <div className="liquid">
       <EmptyState
         title="Page not found"
         description="This address does not match a page in the staff portal."

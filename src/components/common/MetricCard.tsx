@@ -1,7 +1,10 @@
 import type { ReactElement, ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 
 import { MetricSkeleton } from '@/components/common/LoadingSkeleton';
 import { ErrorState } from '@/components/common/States';
+
+export type MetricTone = 'green' | 'teal' | 'lime' | 'brand';
 
 export interface MetricCardProps {
   label: string;
@@ -12,30 +15,59 @@ export interface MetricCardProps {
   error?: string | null;
   onRetry?: () => void;
   icon?: ReactNode;
+  /** Gives each subject its own orb colour (guide §8.4). */
+  tone?: MetricTone;
+  /** Makes the whole tile a link to the matching list. */
+  to?: string;
 }
 
-export function MetricCard({ label, value, hint, loading, error, onRetry, icon }: MetricCardProps): ReactElement {
-  return (
-    <section aria-label={label} className="rounded-[10px] border border-line-200 bg-surface p-4">
-      {loading ? (
-        <MetricSkeleton />
-      ) : error ? (
-        <div>
-          <p className="text-[13px] text-ink-500">{label}</p>
-          <ErrorState compact title="Unavailable" message={error} onRetry={onRetry} />
-        </div>
-      ) : (
-        <>
-          <div className="flex items-center justify-between text-ink-500">
-            <p className="text-[13px] font-medium text-ink-700">{label}</p>
+/** Key-figure tile (guide §8.3) with a glossy round icon. */
+export function MetricCard({
+  label,
+  value,
+  hint,
+  loading,
+  error,
+  onRetry,
+  icon,
+  tone = 'green',
+  to,
+}: MetricCardProps): ReactElement {
+  const dataTone = tone === 'green' ? undefined : tone;
+  const body = loading ? (
+    <MetricSkeleton />
+  ) : error ? (
+    <>
+      <div className="dash-metric-top">
+        <span>{label}</span>
+      </div>
+      <ErrorState compact title="Unavailable" message={error} onRetry={onRetry} />
+    </>
+  ) : (
+    <>
+      <div className="dash-metric-top">
+        <span>{label}</span>
+        {icon && (
+          <span className="dash-metric-icon" aria-hidden="true">
             {icon}
-          </div>
-          <p className="mt-2 text-[28px] font-semibold leading-9 tabular-nums text-ink-950 md:text-[32px]">
-            {typeof value === 'number' ? value.toLocaleString('en-US') : value}
-          </p>
-          {hint && <p className="mt-1 text-xs text-ink-500">{hint}</p>}
-        </>
-      )}
+          </span>
+        )}
+      </div>
+      <strong>{typeof value === 'number' ? value.toLocaleString('en-US') : value}</strong>
+      {hint && <small>{hint}</small>}
+    </>
+  );
+
+  if (to && !loading && !error) {
+    return (
+      <Link to={to} className="liquid dash-metric" data-tone={dataTone}>
+        {body}
+      </Link>
+    );
+  }
+  return (
+    <section aria-label={label} className="liquid dash-metric" data-tone={dataTone}>
+      {body}
     </section>
   );
 }

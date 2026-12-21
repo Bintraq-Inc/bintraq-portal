@@ -51,7 +51,6 @@ export function ScheduledPickupsPage(): ReactElement {
     <RecordListPage<WastePickup>
       title="Scheduled pickups"
       description="Find resident pickups by phone, sector, waste type or pickup day."
-      breadcrumb={[{ label: 'Collections' }, { label: 'Scheduled pickups' }]}
       label="Scheduled pickups"
       service={wastePickupService}
       filterFields={FILTERS}

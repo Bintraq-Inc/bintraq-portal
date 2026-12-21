@@ -22,8 +22,9 @@ export interface DataTableProps<T> {
 }
 
 /**
- * Dense table on >=768px (labeled horizontal-scroll region, sticky identifier column).
- * Below 768px each record renders as a summary card using the same columns.
+ * Guide §9.6: one semantic table in a labelled scroll region; hovered rows become
+ * a rounded pill. At ≤620px CSS turns each row into a glass card and every cell
+ * shows its column name from data-label.
  */
 export function DataTable<T>({
   label,
@@ -33,81 +34,64 @@ export function DataTable<T>({
   renderActions,
   refreshing = false,
 }: DataTableProps<T>): ReactElement {
-  const [first, ...rest] = columns;
   return (
-    <div aria-busy={refreshing} className={refreshing ? 'opacity-70 transition-opacity' : 'transition-opacity'}>
-      <div
-        role="region"
-        aria-label={`${label}, scrolls horizontally`}
-        tabIndex={0}
-        className="hidden overflow-x-auto md:block"
-      >
-        <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-          <caption className="sr-only">{label}</caption>
-          <thead>
-            <tr className="border-b border-line-200 bg-canvas">
-              {columns.map((c, i) => (
-                <th
+    <div
+      role="region"
+      aria-label={`${label}, scrolls horizontally`}
+      aria-busy={refreshing}
+      tabIndex={0}
+      className={`table-scroll transition-opacity ${refreshing ? 'opacity-70' : ''}`}
+    >
+      <table className="dash-cards">
+        <caption className="sr-only">{label}</caption>
+        <thead>
+          <tr>
+            {columns.map((c) => (
+              <th key={c.key} scope="col" className={c.align === 'right' ? 'dash-number' : undefined}>
+                {c.header}
+              </th>
+            ))}
+            {renderActions && (
+              <th scope="col" className="dash-number">
+                Actions
+              </th>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={getRowKey(row)}>
+              {columns.map((c) => (
+                <td
                   key={c.key}
-                  scope="col"
-                  className={`px-4 py-3 text-[13px] font-semibold text-ink-700 ${c.align === 'right' ? 'text-right' : ''} ${i === 0 ? 'sticky left-0 bg-canvas' : ''}`}
+                  data-label={c.header}
+                  className={[c.align === 'right' ? 'dash-number' : 'whitespace-nowrap', c.cellClassName]
+                    .filter(Boolean)
+                    .join(' ')}
                 >
-                  {c.header}
-                </th>
+                  {c.render(row)}
+                </td>
               ))}
               {renderActions && (
-                <th scope="col" className="px-4 py-3 text-right text-[13px] font-semibold text-ink-700">
-                  Actions
-                </th>
+                <td className="dash-actions-cell">
+                  <div className="dash-row-actions">{renderActions(row)}</div>
+                </td>
               )}
             </tr>
-          </thead>
-          <tbody className="divide-y divide-line-200">
-            {rows.map((row) => (
-              <tr key={getRowKey(row)} className="group h-14 hover:bg-brand-050/60">
-                {columns.map((c, i) => (
-                  <td
-                    key={c.key}
-                    className={`whitespace-nowrap px-4 py-2 align-middle ${c.align === 'right' ? 'text-right tabular-nums' : ''} ${i === 0 ? 'sticky left-0 bg-surface font-medium group-hover:bg-brand-050' : ''} ${c.cellClassName ?? ''}`}
-                  >
-                    {c.render(row)}
-                  </td>
-                ))}
-                {renderActions && (
-                  <td className="px-4 py-2 text-right align-middle">
-                    <div className="flex justify-end gap-1">{renderActions(row)}</div>
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <ul className="divide-y divide-line-200 md:hidden" aria-label={label}>
-        {rows.map((row) => (
-          <li key={getRowKey(row)} className="space-y-3 px-4 py-4">
-            <div className="font-medium text-ink-950">{first.render(row)}</div>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
-              {rest.map((c) => (
-                <div key={c.key} className="min-w-0">
-                  <dt className="text-xs text-ink-500">{c.header}</dt>
-                  <dd className="break-words text-sm text-ink-950">{c.render(row)}</dd>
-                </div>
-              ))}
-            </dl>
-            {renderActions && <div className="flex flex-wrap gap-2">{renderActions(row)}</div>}
-          </li>
-        ))}
-      </ul>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
-/** Truncates long text while keeping the full value available on hover/focus. */
+/** Truncates long text (up to three lines on phones), keeping the full value available on hover/focus. */
 export function TruncatedText({ value, maxWidth = 'max-w-xs' }: { value: string; maxWidth?: string }): ReactElement {
   return (
-    <span className={`block truncate ${maxWidth}`} title={value}>
+    <span
+      className={`block truncate ${maxWidth} max-[620px]:line-clamp-3 max-[620px]:max-w-none max-[620px]:whitespace-normal`}
+      title={value}
+    >
       {value}
     </span>
   );

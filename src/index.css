@@ -1,67 +1,44 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/dashboard.css';
+@import './styles/login.css';
 
-@theme {
-  --color-brand-700: #176b45;
-  --color-brand-600: #1b8450;
-  --color-brand-500: #22a565;
-  --color-brand-050: #eff8f2;
+/*
+ * Tailwind colour names resolve to the design tokens, so utilities in pages
+ * follow the theme. `inline` keeps var() references live per theme.
+ */
+@theme inline {
+  --color-forest: var(--forest);
+  --color-leaf: var(--leaf);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-stroke: var(--stroke);
+  --color-tint: var(--dash-tint);
 
-  --color-ink-950: #18221d;
-  --color-ink-700: #46534b;
-  --color-ink-500: #68756d;
+  /* Legacy names kept so every page follows the tokens */
+  --color-brand-700: var(--forest);
+  --color-brand-600: var(--forest-hover);
+  --color-brand-500: var(--accent);
+  --color-brand-050: var(--dash-tint);
+  --color-ink-950: var(--ink);
+  --color-ink-700: var(--muted);
+  --color-ink-500: var(--subtle);
+  --color-line-200: var(--stroke);
+  --color-canvas: var(--dash-hover);
+  --color-surface: var(--dash-surface);
 
-  --color-line-200: #e2e8e3;
-  --color-canvas: #f5f7f5;
-  --color-surface: #ffffff;
+  --color-success: var(--ok-ink);
+  --color-success-soft: var(--ok-bg);
+  --color-warning: var(--warn-ink);
+  --color-warning-soft: var(--warn-bg);
+  --color-danger: var(--bad-ink);
+  --color-danger-soft: var(--bad-bg);
+  --color-info: var(--info-ink);
+  --color-info-soft: var(--info-bg);
+  --color-neutral: var(--neutral-ink);
+  --color-neutral-soft: var(--neutral-bg);
 
-  --color-success: #217a4b;
-  --color-success-soft: #e4f3ea;
-  --color-warning: #9a6500;
-  --color-warning-soft: #fbf0d9;
-  --color-danger: #b42318;
-  --color-danger-soft: #fce8e6;
-  --color-info: #21618c;
-  --color-info-soft: #e5eff6;
-  --color-neutral: #59655e;
-  --color-neutral-soft: #eceff0;
-
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-
-@layer base {
-  html {
-    font-family: var(--font-sans);
-    color: var(--color-ink-950);
-    background: var(--color-canvas);
-  }
-
-  body {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.5;
-    min-width: 320px;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--color-brand-700);
-    outline-offset: 2px;
-  }
-
-  dialog {
-    color: inherit;
-    text-align: left;
-  }
-
-  dialog::backdrop {
-    background: rgb(24 34 29 / 0.5);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+  --font-sans: Comfortaa, system-ui, sans-serif;
 }

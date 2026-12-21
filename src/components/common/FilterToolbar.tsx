@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { ReactElement } from 'react';
-import { X } from 'lucide-react';
+import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
 
 import { Button } from '@/components/common/Button';
 import { SelectField, TextField } from '@/components/common/Field';
@@ -21,12 +21,17 @@ export interface FilterToolbarProps {
 }
 
 /**
- * Applies on submit. The parent remounts it (via key) when URL filters change,
- * so the draft always starts from the applied values.
+ * Guide §9.5: one rounded glass bar of capsule fields. Applies on submit.
+ * The parent remounts it (via key) when URL filters change, so the draft
+ * always starts from the applied values. On phones (≤620px) the fields sit
+ * behind a "Filters" toggle so the records are visible first.
  */
 export function FilterToolbar({ fields, values, onApply, onClear }: FilterToolbarProps): ReactElement {
   const [draft, setDraft] = useState<Record<string, string>>(values);
   const hasActive = Object.keys(values).length > 0;
+  const activeCount = fields.filter((f) => values[f.key]).length;
+  const [open, setOpen] = useState(false);
+  const gridId = useId();
 
   return (
     <form
@@ -36,16 +41,32 @@ export function FilterToolbar({ fields, values, onApply, onClear }: FilterToolba
         e.preventDefault();
         onApply(draft);
       }}
-      className="rounded-[10px] border border-line-200 bg-surface p-4"
+      className="dash-filters"
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <button
+        type="button"
+        className="dash-filters-toggle"
+        aria-expanded={open}
+        aria-controls={gridId}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <SlidersHorizontal size={17} aria-hidden="true" />
+        Filters
+        {activeCount > 0 && (
+          <span className="dash-count-pill" aria-label={`${activeCount} active`}>
+            {activeCount}
+          </span>
+        )}
+        <ChevronDown size={17} aria-hidden="true" />
+      </button>
+      <div className="dash-filters-grid" id={gridId} data-collapsed={open ? undefined : ''}>
         {fields.map((field) =>
           field.type === 'select' ? (
             <SelectField
               key={field.key}
               label={field.label}
               value={draft[field.key] ?? ''}
-              placeholder="All"
+              placeholder={`${field.label}: all`}
               options={field.options ?? []}
               onChange={(e) => setDraft((d) => ({ ...d, [field.key]: e.target.value }))}
             />
@@ -60,19 +81,20 @@ export function FilterToolbar({ fields, values, onApply, onClear }: FilterToolba
             />
           ),
         )}
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button type="submit" variant="primary">
-          Apply filters
-        </Button>
-        <Button onClick={onClear} disabled={!hasActive && Object.values(draft).every((v) => !v)}>
-          Clear filters
-        </Button>
+        <div className="dash-filters-actions">
+          <Button type="submit" variant="primary" icon={<Search className="size-4" aria-hidden="true" />}>
+            Apply filters
+          </Button>
+          <Button onClick={onClear} disabled={!hasActive && Object.values(draft).every((v) => !v)}>
+            Clear
+          </Button>
+        </div>
       </div>
     </form>
   );
 }
 
+/** Applied filters as chips in one glass capsule (guide §9.4). */
 export function ActiveFilterChips({
   fields,
   values,
@@ -85,23 +107,19 @@ export function ActiveFilterChips({
   const active = fields.filter((f) => values[f.key]);
   if (active.length === 0) return null;
   return (
-    <ul aria-label="Active filters" className="flex flex-wrap gap-2">
+    <ul aria-label="Active filters" className="dash-chips">
       {active.map((field) => {
         const raw = values[field.key];
         const shown = field.options?.find((o) => o.value === raw)?.label ?? raw;
         return (
-          <li
-            key={field.key}
-            className="inline-flex items-center gap-1 rounded-full bg-brand-050 py-0.5 pl-3 pr-1 text-[13px] text-brand-700"
-          >
+          <li key={field.key}>
             <span>
-              {field.label}: <strong className="font-semibold">{shown}</strong>
+              {field.label}: <strong>{shown}</strong>
             </span>
             <button
               type="button"
               aria-label={`Remove filter ${field.label}: ${shown}`}
               onClick={() => onRemove(field.key)}
-              className="inline-flex size-8 items-center justify-center rounded-full hover:bg-brand-600/10"
             >
               <X className="size-3.5" aria-hidden="true" />
             </button>
