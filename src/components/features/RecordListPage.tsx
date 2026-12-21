@@ -10,7 +10,6 @@ import { ActiveFilterChips, FilterToolbar } from '@/components/common/FilterTool
 import type { FilterField } from '@/components/common/FilterToolbar';
 import { TableSkeleton } from '@/components/common/LoadingSkeleton';
 import { PageHeader } from '@/components/common/PageHeader';
-import type { Crumb } from '@/components/common/PageHeader';
 import { Pagination } from '@/components/common/Pagination';
 import { RecordDetailDrawer } from '@/components/common/RecordDetailDrawer';
 import { EmptyState, ErrorState, NoResultsState, PermissionNotice } from '@/components/common/States';
@@ -28,7 +27,6 @@ export interface RowContext {
 export interface RecordListPageProps<T extends { id: number }> {
   title: string;
   description: string;
-  breadcrumb?: Crumb[];
   /** Plural noun used in accessible names, e.g. "Scheduled pickups". */
   label: string;
   service: ResourceService<T>;
@@ -51,7 +49,6 @@ export interface RecordListPageProps<T extends { id: number }> {
 export function RecordListPage<T extends { id: number }>({
   title,
   description,
-  breadcrumb,
   label,
   service,
   filterFields,
@@ -145,9 +142,9 @@ export function RecordListPage<T extends { id: number }>({
 
   return (
     <>
-      <PageHeader title={title} description={description} breadcrumb={breadcrumb} count={data?.count} />
+      <PageHeader title={title} description={description} count={data?.count} />
 
-      <div className="space-y-3">
+      <div className="dash-stack">
         <FilterToolbar
           key={JSON.stringify(filters)}
           fields={filterFields}
@@ -165,10 +162,10 @@ export function RecordListPage<T extends { id: number }>({
           }}
         />
 
-        <section aria-label={label} className="overflow-hidden rounded-[10px] border border-line-200 bg-surface">
+        <section aria-label={label} className="liquid dash-card">
           {(exportFilename && service.exportCsv) || status === 'refreshing' ? (
-            <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-line-200 px-4 py-2">
-              <p aria-live="polite" className="flex items-center gap-2 text-[13px] text-ink-500">
+            <div className="dash-table-bar">
+              <p aria-live="polite">
                 {status === 'refreshing' && (
                   <>
                     <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -183,10 +180,7 @@ export function RecordListPage<T extends { id: number }>({
           ) : null}
 
           {data && error && (
-            <div
-              role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 border-b border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning"
-            >
+            <div role="alert" className="notice m-3">
               <p>
                 {error.kind === 'network' || error.kind === 'timeout'
                   ? 'You appear to be offline. '

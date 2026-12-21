@@ -10,18 +10,17 @@ interface StateShellProps {
   actions?: ReactNode;
   role?: 'status' | 'alert';
   compact?: boolean;
+  alert?: boolean;
 }
 
-function StateShell({ icon, title, description, actions, role, compact }: StateShellProps): ReactElement {
+/** Empty state (guide §8.8): centred, leaf icon, ink heading, one muted sentence. */
+function StateShell({ icon, title, description, actions, role, compact, alert }: StateShellProps): ReactElement {
   return (
-    <div
-      role={role}
-      className={`flex flex-col items-center justify-center text-center ${compact ? 'px-4 py-8' : 'px-6 py-14'}`}
-    >
-      <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-canvas text-ink-700">{icon}</div>
-      <h2 className="text-base font-semibold text-ink-950">{title}</h2>
-      {description && <p className="mt-1 max-w-md text-sm text-ink-700">{description}</p>}
-      {actions && <div className="mt-4 flex flex-wrap justify-center gap-2">{actions}</div>}
+    <div role={role} className={`dash-empty${compact ? ' compact' : ''}${alert ? ' alert' : ''}`}>
+      {icon}
+      <h3>{title}</h3>
+      {description && <p>{description}</p>}
+      {actions && <div>{actions}</div>}
     </div>
   );
 }
@@ -42,7 +41,7 @@ export function EmptyState({
     <StateShell
       role="status"
       compact={compact}
-      icon={<Inbox className="size-6" aria-hidden="true" />}
+      icon={<Inbox size={32} aria-hidden="true" />}
       title={title}
       description={description}
       actions={action}
@@ -55,7 +54,7 @@ export function NoResultsState({ onClear }: { onClear: () => void }): ReactEleme
   return (
     <StateShell
       role="status"
-      icon={<SearchX className="size-6" aria-hidden="true" />}
+      icon={<SearchX size={32} aria-hidden="true" />}
       title="No records match the active filters"
       description="Try different values or clear the filters to see every record."
       actions={<Button onClick={onClear}>Clear filters</Button>}
@@ -79,14 +78,9 @@ export function ErrorState({
   return (
     <StateShell
       role="alert"
+      alert={!offline}
       compact={compact}
-      icon={
-        offline ? (
-          <WifiOff className="size-6" aria-hidden="true" />
-        ) : (
-          <AlertTriangle className="size-6 text-danger" aria-hidden="true" />
-        )
-      }
+      icon={offline ? <WifiOff size={32} aria-hidden="true" /> : <AlertTriangle size={32} aria-hidden="true" />}
       title={offline ? 'You appear to be offline' : title}
       description={message ?? 'Something went wrong while loading. Your filters have been kept.'}
       actions={
@@ -111,10 +105,10 @@ export function PermissionNotice({
   action?: ReactNode;
 }): ReactElement {
   return (
-    <div className="rounded-[10px] border border-line-200 bg-surface">
+    <div className="liquid">
       <StateShell
         role="alert"
-        icon={<Lock className="size-6" aria-hidden="true" />}
+        icon={<Lock size={32} aria-hidden="true" />}
         title={title}
         description={description}
         actions={action}

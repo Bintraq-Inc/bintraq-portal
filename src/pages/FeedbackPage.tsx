@@ -30,7 +30,6 @@ export function FeedbackPage(): ReactElement {
     <RecordListPage<Feedback>
       title="Feedback"
       description="Read feedback sent by residents."
-      breadcrumb={[{ label: 'Residents' }, { label: 'Feedback' }]}
       label="Feedback"
       service={feedbackService}
       filterFields={FILTERS}

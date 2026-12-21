@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
+import { Database, Globe2, Monitor, Moon, Palette, Sun, UserRound } from 'lucide-react';
 
 import { Button } from '@/components/common/Button';
 import { SelectField } from '@/components/common/Field';
 import { PageHeader } from '@/components/common/PageHeader';
+import { Panel } from '@/components/common/Panel';
 import { useAuth } from '@/hooks/useAuth';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useToast } from '@/hooks/useToast';
@@ -13,6 +15,8 @@ import { JUBA_TIME_ZONE } from '@/utils/formatters';
 import { FRESHNESS_RECENT_MAX_MINUTES, FRESHNESS_STALE_MAX_MINUTES } from '@/utils/freshness';
 import { ROLE_LABELS } from '@/utils/roleRouting';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, getPageSize, resetPreferences, setPageSize } from '@/utils/preferences';
+import { resetTheme, useTheme } from '@/utils/theme';
+import type { ThemeChoice } from '@/utils/theme';
 
 const PERMISSION_LABELS: Record<Permission, string> = {
   'records.edit': 'Edit records and change statuses',
@@ -21,33 +25,19 @@ const PERMISSION_LABELS: Record<Permission, string> = {
   'billing.manage': 'Manage subscriptions, payments and billing exports',
 };
 
-function Section({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: ReactNode;
-}): ReactElement {
-  return (
-    <section aria-label={title} className="rounded-[10px] border border-line-200 bg-surface">
-      <div className="border-b border-line-200 px-4 py-3">
-        <h2 className="text-base font-semibold">{title}</h2>
-        <p className="text-[13px] text-ink-500">{description}</p>
-      </div>
-      <div className="px-4 py-4">{children}</div>
-    </section>
-  );
-}
+const THEME_CHOICES: Array<{ value: ThemeChoice; label: string; icon: typeof Sun }> = [
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+  { value: 'system', label: 'Same as device', icon: Monitor },
+];
 
 function InfoList({ items }: { items: Array<{ label: string; value: ReactNode }> }): ReactElement {
   return (
     <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
       {items.map((item) => (
         <div key={item.label}>
-          <dt className="text-xs font-medium text-ink-500">{item.label}</dt>
-          <dd className="mt-0.5 break-words text-sm text-ink-950">{item.value}</dd>
+          <dt className="text-[13px] text-muted">{item.label}</dt>
+          <dd className="m-0 mt-0.5 text-sm [overflow-wrap:anywhere]">{item.value}</dd>
         </div>
       ))}
     </dl>
@@ -63,6 +53,7 @@ export function SettingsPage(): ReactElement {
   const { user } = useAuth();
   const { notify } = useToast();
   const [pageSize, setPageSizeState] = useState(getPageSize);
+  const [theme, setTheme] = useTheme();
 
   const handlePageSize = (value: number) => {
     setPageSize(value);
@@ -72,6 +63,7 @@ export function SettingsPage(): ReactElement {
 
   const handleReset = () => {
     resetPreferences();
+    resetTheme();
     setPageSizeState(DEFAULT_PAGE_SIZE);
     notify('success', 'Display preferences reset on this device.');
   };
@@ -79,8 +71,12 @@ export function SettingsPage(): ReactElement {
   return (
     <>
       <PageHeader title="Settings" description="Your account, regional conventions and display preferences." />
-      <div className="space-y-6">
-        <Section title="Account" description="Managed by an administrator. Contact them to change your role.">
+      <div className="dash-stack">
+        <Panel
+          title="Account"
+          description="Managed by an administrator. Contact them to change your role."
+          icon={<UserRound size={17} />}
+        >
           <InfoList
             items={[
               { label: 'Username', value: user?.username },
@@ -100,12 +96,32 @@ export function SettingsPage(): ReactElement {
               },
             ]}
           />
-        </Section>
+        </Panel>
 
-        <Section
+        <Panel
           title="Display preferences"
           description="Saved in this browser only. They do not follow you to other devices."
+          icon={<Palette size={17} />}
+          tone="lime"
         >
+          <fieldset className="m-0 mb-5 border-0 p-0">
+            <legend className="dash-label">Theme</legend>
+            <div className="dash-choices">
+              {THEME_CHOICES.map((choice) => (
+                <label key={choice.value} className="dash-choice">
+                  <input
+                    type="radio"
+                    name="theme"
+                    value={choice.value}
+                    checked={theme === choice.value}
+                    onChange={() => setTheme(choice.value)}
+                  />
+                  <choice.icon size={16} aria-hidden="true" />
+                  {choice.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <div className="flex flex-wrap items-end gap-3">
             <SelectField
               label="Rows per page"
@@ -116,9 +132,14 @@ export function SettingsPage(): ReactElement {
             />
             <Button onClick={handleReset}>Reset to defaults</Button>
           </div>
-        </Section>
+        </Panel>
 
-        <Section title="Region and formats" description="Fixed for the Juba deployment.">
+        <Panel
+          title="Region and formats"
+          description="Fixed for the Juba deployment."
+          icon={<Globe2 size={17} />}
+          tone="teal"
+        >
           <InfoList
             items={[
               { label: 'Time zone', value: JUBA_TIME_ZONE },
@@ -130,9 +151,14 @@ export function SettingsPage(): ReactElement {
               },
             ]}
           />
-        </Section>
+        </Panel>
 
-        <Section title="Data connection" description="Set by the deployment, not editable here.">
+        <Panel
+          title="Data connection"
+          description="Set by the deployment, not editable here."
+          icon={<Database size={17} />}
+          tone="brand"
+        >
           <InfoList
             items={[
               { label: 'API base URL', value: <code>{API_BASE_URL}</code> },
@@ -142,7 +168,7 @@ export function SettingsPage(): ReactElement {
               },
             ]}
           />
-        </Section>
+        </Panel>
       </div>
     </>
   );

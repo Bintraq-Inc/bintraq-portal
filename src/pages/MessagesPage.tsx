@@ -96,7 +96,6 @@ export function MessagesPage({ messageType }: { messageType: MessageType }): Rea
     <RecordListPage<PortalMessage>
       title={`${typeLabel} messages`}
       description="Messages raised by resident activity. Track which ones staff have read."
-      breadcrumb={[{ label: 'Communications' }, { label: `${typeLabel} messages` }]}
       label={`${typeLabel} messages`}
       service={messageService}
       fixedFilters={{ message_type: messageType }}
