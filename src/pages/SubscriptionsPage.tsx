@@ -55,7 +55,6 @@ export function SubscriptionsPage(): ReactElement {
     <RecordListPage<Subscription>
       title="Subscriptions"
       description="Check resident subscription plans and end or reactivate them."
-      breadcrumb={[{ label: 'Residents' }, { label: 'Subscriptions' }]}
       label="Subscriptions"
       service={subscriptionService}
       filterFields={FILTERS}

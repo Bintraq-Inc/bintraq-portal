@@ -47,7 +47,6 @@ export function ApplicationsPage(): ReactElement {
     <RecordListPage<DustbinApplication>
       title="Dustbin applications"
       description="Review applications for a dustbin and approve or reject them."
-      breadcrumb={[{ label: 'Residents' }, { label: 'Dustbin applications' }]}
       label="Dustbin applications"
       service={applicationService}
       filterFields={FILTERS}

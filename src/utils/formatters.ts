@@ -69,3 +69,10 @@ export function normalizePhone(value: string): string | null {
   const cleaned = value.replace(/[\s()-]/g, '');
   return /^\+?\d{7,15}$/.test(cleaned) ? cleaned : null;
 }
+
+/** One or two initials for an avatar, e.g. "Achol Deng" → "AD". */
+export function initials(name: string | undefined): string {
+  if (!name) return '?';
+  const parts = name.trim().split(/\s+/);
+  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '')).toUpperCase() || '?';
+}

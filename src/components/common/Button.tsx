@@ -11,14 +11,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: 'md' | 'sm';
 }
 
-const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-600 border-transparent',
-  secondary: 'bg-surface text-ink-950 border-line-200 hover:bg-canvas',
-  danger: 'bg-danger text-white hover:bg-[#8f1c13] border-transparent',
-  ghost: 'bg-transparent text-brand-700 border-transparent hover:bg-brand-050',
-};
-
-/** Shared button with 40px minimum target and a pending state. */
+/** Capsule button (guide §9.1): glossy primary, glass secondary, flat ghost. */
 export function Button({
   variant = 'secondary',
   loading = false,
@@ -30,15 +23,11 @@ export function Button({
   type = 'button',
   ...rest
 }: ButtonProps): ReactElement {
-  const sizing = size === 'md' ? 'min-h-10 px-4' : 'min-h-10 px-3 md:min-h-9';
+  const classes = ['button', variant === 'primary' ? '' : variant, size === 'sm' ? 'small' : '', className]
+    .filter(Boolean)
+    .join(' ');
   return (
-    <button
-      type={type}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${sizing} ${VARIANTS[variant]} ${className}`}
-      {...rest}
-    >
+    <button type={type} disabled={disabled || loading} aria-busy={loading || undefined} className={classes} {...rest}>
       {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : icon}
       {children}
     </button>

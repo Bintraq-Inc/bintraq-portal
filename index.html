@@ -7,6 +7,16 @@
     <link rel="apple-touch-icon" href="/bintraq-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bintraq Portal</title>
+    <link rel="preload" href="/fonts/Comfortaa.ttf" as="font" type="font/ttf" crossorigin />
+    <script>
+      // Apply the saved theme before first paint (see src/utils/theme.ts).
+      try {
+        var t = localStorage.getItem('bintraq-theme');
+        document.documentElement.dataset.theme = t === 'dark' || t === 'system' ? t : 'light';
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

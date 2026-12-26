@@ -59,7 +59,6 @@ export function DustbinsPage(): ReactElement {
     <RecordListPage<Dustbin>
       title="Dustbins"
       description="Last known fill level per bin, with data freshness. Reported status in Bin status logs is a separate source."
-      breadcrumb={[{ label: 'Monitoring' }, { label: 'Dustbins' }]}
       label="Dustbins"
       service={dustbinService}
       filterFields={FILTERS}

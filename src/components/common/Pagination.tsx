@@ -16,14 +16,11 @@ export function Pagination({ page, pageSize, total, onPageChange }: PaginationPr
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
   return (
-    <nav
-      aria-label="Pagination"
-      className="flex flex-wrap items-center justify-between gap-3 border-t border-line-200 px-4 py-3"
-    >
-      <p aria-live="polite" className="text-[13px] tabular-nums text-ink-700">
+    <nav aria-label="Pagination" className="dash-pagination">
+      <p aria-live="polite">
         Showing {from}–{to} of {total.toLocaleString('en-US')} · Page {page} of {pages}
       </p>
-      <div className="flex gap-2">
+      <div>
         <Button
           size="sm"
           disabled={page <= 1}

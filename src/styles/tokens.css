@@ -1,0 +1,207 @@
+/*
+ * Design tokens. Components use var(--…) only; never hard-code a colour or radius.
+ *
+ * Brand values are Bintraq's (UI_Rebuild_Prompt.md §3). Glass material, scene,
+ * radii and the dark theme follow UI_DESIGN_GUIDE.md §3.2 / §3.4.
+ *
+ * Theme: <html data-theme="light | dark | system">. No attribute = light.
+ */
+
+:root {
+  /* ── Brand (Bintraq) ─────────────────────────────── */
+  --forest: #176b45; /* primary actions, page icon, banner */
+  --forest-hover: #1b8450; /* primary hover (Bintraq brand-600) */
+  --accent: #22a565; /* charts, highlights */
+  --leaf: #176b45; /* links, active tab, checked controls */
+  --ink: #18221d; /* main text */
+  --muted: #46534b; /* secondary text */
+  --subtle: #68756d; /* metadata */
+  --focus: #176b45;
+
+  /* ── Status (Bintraq) ────────────────────────────── */
+  --ok-bg: #e4f3ea;
+  --ok-ink: #217a4b;
+  --warn-bg: #fbf0d9;
+  --warn-ink: #6d4f00; /* guide value: Bintraq #9a6500 on #fbf0d9 measured 4.43:1, below AA */
+  --bad-bg: #fce8e6;
+  --bad-ink: #b42318;
+  --info-bg: #e5eff6;
+  --info-ink: #21618c;
+  --neutral-bg: #eceff0;
+  --neutral-ink: #59655e;
+
+  /* ── Layout ──────────────────────────────────────── */
+  --nav-width: 260px;
+  --radius: 22px;
+  --radius-inner: 20px;
+  --radius-menu: 22px;
+  --radius-dialog: 28px;
+  --radius-field: 14px;
+  --pill: 99px;
+
+  /* ── Surfaces and lines ──────────────────────────── */
+  --bg: #f4f8f5;
+  --stroke: #123a2417;
+  --stroke-strong: #123a2433;
+  --dash-surface: #fff;
+  --dash-subtle: #123a240a;
+  --dash-hover: #123a2410;
+  --dash-tint: #0f7a3f1c;
+
+  /* ── Glass material (guide §3.2) ─────────────────── */
+  --glass-card: #ffffffb8;
+  --glass-inner: linear-gradient(150deg, #ffffffb3, #ffffff52);
+  --glass-field: #ffffffc7;
+  --glass-float: #ffffffb8;
+  --glass-float-muted: #3b5045;
+  --glass-strong: #fdfefdeb;
+  --glass-thumb: #fff;
+  --glass-filter: blur(26px) saturate(190%);
+  --glass-rim: #ffffffd9;
+  --glass-edge: inset 0 1px 0 #fff, inset 1px 0 0 #ffffff8c, inset 0 -1px 0 #ffffff59;
+  --glass-drop: 0 1px 2px #0f2c1a0d, 0 14px 34px -18px #0f2c1a40;
+  --shadow: 0 2px 6px #0f2c1a0f, 0 28px 64px -20px #0f2c1a59;
+  --backdrop: #0a1f1440;
+
+  /* Sidebar: one solid sheet, same in both themes. Bintraq forest → Bintraq ink. */
+  --glass-sidebar: linear-gradient(168deg, #176b45, #18221d);
+  --side-ink: #e0eee6;
+  --side-muted: #b6cfc0;
+  --side-rule: #ffffff2b;
+  --side-hover: #ffffff14;
+  --side-active: #ffffff26;
+
+  /* Glossy round icons (guide §8.4); data-tone overrides these. */
+  --orb-light: #e2f8ea;
+  --orb-deep: #93d6b1;
+  --orb-ink: #0a4627;
+  --orb-shine: #ffffffe6;
+  --orb-glow: 0.5;
+
+  /* Small grey chevron for <select> */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2368756d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* The scene: fixed colour wash behind everything */
+  --scene:
+    radial-gradient(58vw 52vh at 2% -4%, #b4e4c8 0%, transparent 70%),
+    radial-gradient(46vw 46vh at 100% 2%, #ffe9a3 0%, transparent 68%),
+    radial-gradient(52vw 56vh at 92% 96%, #c2e9e2 0%, transparent 70%),
+    radial-gradient(44vw 48vh at 22% 104%, #d5ecc0 0%, transparent 70%);
+
+  color-scheme: light;
+}
+
+/* ── Dark theme (guide §3.4) ─────────────────────────────── */
+html[data-theme='dark'] {
+  --leaf: #22a565;
+  --ink: #e8f0eb;
+  --muted: #b6cfc0;
+  --subtle: #b6cfc0;
+  --focus: #22a565;
+
+  --bg: #0a120e;
+  --stroke: #ffffff1a;
+  --stroke-strong: #ffffff38;
+  --dash-surface: #17231c;
+  --dash-subtle: #ffffff0d;
+  --dash-hover: #ffffff14;
+  --dash-tint: #6fe09c24;
+
+  --glass-card: #17241cb8;
+  --glass-inner: linear-gradient(150deg, #ffffff14, #ffffff05);
+  --glass-field: #0d1611a6;
+  --glass-float: #16231bcc;
+  --glass-float-muted: #b6cfc0;
+  --glass-strong: #16221be6;
+  --glass-thumb: #ffffff29;
+  --glass-rim: #ffffff24;
+  --glass-edge: inset 0 1px 0 #ffffff33, inset 1px 0 0 #ffffff12, inset 0 -1px 0 #ffffff0d;
+
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b6cfc0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --scene:
+    radial-gradient(58vw 52vh at 2% -4%, #0f4a2c 0%, transparent 70%),
+    radial-gradient(44vw 44vh at 100% 2%, #4a4110 0%, transparent 68%),
+    radial-gradient(52vw 56vh at 92% 96%, #0f4b48 0%, transparent 70%),
+    radial-gradient(44vw 48vh at 22% 104%, #1c4420 0%, transparent 70%);
+
+  color-scheme: dark;
+}
+
+/* "Same as device": repeat the dark block under the media query */
+@media (prefers-color-scheme: dark) {
+  html[data-theme='system'] {
+    --leaf: #22a565;
+    --ink: #e8f0eb;
+    --muted: #b6cfc0;
+    --subtle: #b6cfc0;
+    --focus: #22a565;
+
+    --bg: #0a120e;
+    --stroke: #ffffff1a;
+    --stroke-strong: #ffffff38;
+    --dash-surface: #17231c;
+    --dash-subtle: #ffffff0d;
+    --dash-hover: #ffffff14;
+    --dash-tint: #6fe09c24;
+
+    --glass-card: #17241cb8;
+    --glass-inner: linear-gradient(150deg, #ffffff14, #ffffff05);
+    --glass-field: #0d1611a6;
+    --glass-float: #16231bcc;
+    --glass-float-muted: #b6cfc0;
+    --glass-strong: #16221be6;
+    --glass-thumb: #ffffff29;
+    --glass-rim: #ffffff24;
+    --glass-edge: inset 0 1px 0 #ffffff33, inset 1px 0 0 #ffffff12, inset 0 -1px 0 #ffffff0d;
+
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b6cfc0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    --scene:
+      radial-gradient(58vw 52vh at 2% -4%, #0f4a2c 0%, transparent 70%),
+      radial-gradient(44vw 44vh at 100% 2%, #4a4110 0%, transparent 68%),
+      radial-gradient(52vw 56vh at 92% 96%, #0f4b48 0%, transparent 70%),
+      radial-gradient(44vw 48vh at 22% 104%, #1c4420 0%, transparent 70%);
+
+    color-scheme: dark;
+  }
+}
+
+/* ── Icon tones (guide §3.3); gold omitted: Bintraq has no gold accent ── */
+[data-tone='teal'] {
+  --orb-light: #dcf8f4;
+  --orb-deep: #79d3c9;
+  --orb-ink: #06423d;
+}
+[data-tone='lime'] {
+  --orb-light: #f1fadb;
+  --orb-deep: #b5da70;
+  --orb-ink: #2f4306;
+}
+[data-tone='brand'] {
+  --orb-light: #22a565;
+  --orb-deep: #176b45;
+  --orb-ink: #fff;
+}
+
+/* ── Fallbacks (guide §12) ───────────────────────────────── */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  html[data-theme] {
+    --glass-card: var(--dash-surface);
+    --glass-inner: var(--dash-surface);
+    --glass-field: var(--dash-surface);
+    --glass-float: var(--dash-surface);
+    --glass-strong: var(--dash-surface);
+    --glass-filter: none;
+    --scene: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  html[data-theme] {
+    --glass-float: var(--dash-surface);
+    --glass-strong: var(--dash-surface);
+  }
+}

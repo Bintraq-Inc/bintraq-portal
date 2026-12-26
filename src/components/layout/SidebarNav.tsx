@@ -1,54 +1,106 @@
+import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { ChevronDown } from 'lucide-react';
 
 import { useAuth } from '@/hooks/useAuth';
-import { NAV_GROUPS } from '@/utils/navigation';
-import { getRoleScopedPath } from '@/utils/roleRouting';
+import { getVisibleNav } from '@/utils/navigation';
 
 export interface SidebarNavProps {
-  /** Show text labels. Icon rail passes false; each link keeps an accessible name. */
-  showLabels: boolean;
+  /** Icon-only rail: every link keeps an accessible name and a tooltip. */
+  collapsed?: boolean;
+  /** Clicking a section icon in the rail expands the sidebar first. */
+  onExpand?: () => void;
   onNavigate?: () => void;
 }
 
-export function SidebarNav({ showLabels, onNavigate }: SidebarNavProps): ReactElement {
+/**
+ * Guide §5: direct sections show their links with icons; the others are dropdowns.
+ * Only the dropdown holding the current page starts open; opening one closes the previous.
+ * A section with a single visible link is shown directly.
+ */
+export function SidebarNav({ collapsed = false, onExpand, onNavigate }: SidebarNavProps): ReactElement {
   const { user } = useAuth();
-  const groups = NAV_GROUPS.map((group) => ({
-    ...group,
-    items: group.items.filter((item) => !item.roles || (user && item.roles.includes(user.role))),
-  })).filter((group) => group.items.length > 0);
+  const { pathname } = useLocation();
+  const groups = getVisibleNav(user);
+  const currentGroup = groups.find((g) => g.items.some((i) => i.href === pathname))?.label ?? null;
+  const [openGroup, setOpenGroup] = useState<string | null>(currentGroup);
+  const [lastPath, setLastPath] = useState(pathname);
+
+  // Navigating elsewhere opens the section that holds the new page.
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setOpenGroup(currentGroup);
+  }
+
   return (
-    <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4">
-      {groups.map((group) => (
-        <div key={group.label} className="mb-5">
-          <p
-            className={`mb-1 px-3 text-xs font-medium text-white/60 ${showLabels ? '' : 'sr-only'}`}
-            id={`nav-${group.label}`}
+    <nav className="dash-nav" aria-label="Main">
+      {groups.map((group) => {
+        if (group.direct || group.items.length === 1) {
+          return group.items.map((item) => (
+            <Link
+              key={item.href}
+              to={item.href}
+              className="dash-nav-link"
+              aria-current={item.href === pathname ? 'page' : undefined}
+              title={collapsed ? item.label : undefined}
+              aria-label={collapsed ? item.label : undefined}
+              onClick={onNavigate}
+            >
+              <item.icon size={19} aria-hidden="true" />
+              <span>{item.label}</span>
+            </Link>
+          ));
+        }
+
+        const id = `nav-group-${group.label.toLowerCase()}`;
+        const open = openGroup === group.label && !collapsed;
+        const isCurrent = currentGroup === group.label;
+        return (
+          <div
+            key={group.label}
+            className="dash-nav-group"
+            data-open={open ? '' : undefined}
+            data-current={isCurrent ? '' : undefined}
           >
-            {group.label}
-          </p>
-          <ul aria-labelledby={`nav-${group.label}`} className="space-y-0.5">
-            {group.items.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={user ? getRoleScopedPath(user.role, item.to) : item.to}
-                  title={item.label}
-                  aria-label={item.label}
-                  onClick={onNavigate}
-                  className={({ isActive }) =>
-                    `flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
-                      showLabels ? '' : 'justify-center'
-                    } ${isActive ? 'bg-brand-700 text-white' : 'text-white/80 hover:bg-white/10 hover:text-white'}`
-                  }
-                >
-                  <item.icon className="size-5 shrink-0" aria-hidden="true" />
-                  {showLabels && <span className="truncate">{item.label}</span>}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+            <button
+              type="button"
+              className="dash-nav-toggle"
+              aria-expanded={open}
+              aria-controls={id}
+              title={collapsed ? group.label : undefined}
+              aria-label={collapsed ? group.label : undefined}
+              onClick={() => {
+                if (collapsed) {
+                  onExpand?.();
+                  setOpenGroup(group.label);
+                  return;
+                }
+                setOpenGroup(open ? null : group.label);
+              }}
+            >
+              <group.icon size={19} aria-hidden="true" />
+              <span>{group.label}</span>
+              <ChevronDown size={16} aria-hidden="true" />
+            </button>
+            <div className="dash-nav-items" id={id}>
+              <div>
+                {group.items.map((item) => (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    className="dash-nav-link"
+                    aria-current={item.href === pathname ? 'page' : undefined}
+                    onClick={onNavigate}
+                  >
+                    <span>{item.label}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </nav>
   );
 }

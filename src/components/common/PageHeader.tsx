@@ -1,58 +1,50 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 
-export interface Crumb {
-  label: string;
-  to?: string;
-}
+import { useAuth } from '@/hooks/useAuth';
+import { findNavItem } from '@/utils/navigation';
 
 export interface PageHeaderProps {
   title: string;
   description?: string;
-  breadcrumb?: Crumb[];
-  /** Primary action, always placed top-right. */
+  /** Page actions, placed top-right. */
   action?: ReactNode;
   /** Total record count, only when the API returns a reliable count. */
   count?: number;
 }
 
-export function PageHeader({ title, description, breadcrumb, action, count }: PageHeaderProps): ReactElement {
+/**
+ * Guide §7: page icon (the same icon as the page's sidebar link), title, one-line
+ * description and actions. The breadcrumb lives in the top bar.
+ */
+export function PageHeader({ title, description, action, count }: PageHeaderProps): ReactElement {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  const Icon = findNavItem(user, pathname)?.icon;
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0">
-        {breadcrumb && breadcrumb.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-1">
-            <ol className="flex flex-wrap items-center gap-1 text-[13px] text-ink-500">
-              {breadcrumb.map((crumb, i) => (
-                <li key={crumb.label} className="flex items-center gap-1">
-                  {i > 0 && <ChevronRight className="size-3.5" aria-hidden="true" />}
-                  {crumb.to ? (
-                    <Link to={crumb.to} className="hover:text-brand-700 hover:underline">
-                      {crumb.label}
-                    </Link>
-                  ) : (
-                    <span aria-current="page">{crumb.label}</span>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </nav>
+    <div className="dash-page-header">
+      <div className="dash-page-title">
+        {Icon && (
+          <span className="dash-page-icon" aria-hidden="true">
+            <Icon size={21} />
+          </span>
         )}
-        <h1 className="text-2xl font-semibold text-ink-950 md:text-[28px] md:leading-9">{title}</h1>
-        {(description || count !== undefined) && (
-          <p className="mt-1 text-sm text-ink-700">
-            {description}
-            {count !== undefined && (
-              <span className="tabular-nums text-ink-500">
-                {description ? ' · ' : ''}
-                {count.toLocaleString('en-US')} {count === 1 ? 'record' : 'records'}
-              </span>
-            )}
-          </p>
-        )}
+        <div>
+          <h1>{title}</h1>
+          {(description || count !== undefined) && (
+            <p>
+              {description}
+              {count !== undefined && (
+                <span className="tabular-nums">
+                  {description ? ' · ' : ''}
+                  {count.toLocaleString('en-US')} {count === 1 ? 'record' : 'records'}
+                </span>
+              )}
+            </p>
+          )}
+        </div>
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="dash-page-actions">{action}</div>}
     </div>
   );
 }

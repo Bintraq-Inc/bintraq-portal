@@ -45,7 +45,6 @@ export function BinLogsPage(): ReactElement {
     <RecordListPage<BinStatusLog>
       title="Bin status logs"
       description="Time-stamped status reports from bin sensors. Distance is shown as received; its unit is not defined yet."
-      breadcrumb={[{ label: 'Monitoring' }, { label: 'Bin status logs' }]}
       label="Bin status logs"
       service={binStatusService}
       filterFields={FILTERS}

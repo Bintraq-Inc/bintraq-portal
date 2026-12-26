@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { InputHTMLAttributes, ReactElement, SelectHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, ReactElement, ReactNode, SelectHTMLAttributes } from 'react';
 
 interface FieldShellProps {
   label: string;
@@ -7,38 +7,43 @@ interface FieldShellProps {
   hint?: string;
 }
 
-const CONTROL =
-  'block h-[42px] w-full rounded-lg border bg-surface px-3 text-sm text-ink-950 placeholder:text-ink-500 disabled:bg-canvas disabled:text-ink-500';
-
-export interface TextFieldProps extends FieldShellProps, InputHTMLAttributes<HTMLInputElement> {}
-
-/** Labeled text-like input with inline error text wired for assistive tech. */
-export function TextField({ label, error, hint, id, className = '', ...rest }: TextFieldProps): ReactElement {
-  const autoId = useId();
-  const inputId = id ?? autoId;
-  const describedBy = [error ? `${inputId}-error` : null, hint ? `${inputId}-hint` : null].filter(Boolean).join(' ');
+function FieldMessages({ id, hint, error }: { id: string; hint?: string; error?: string }): ReactNode {
   return (
-    <div className={className}>
-      <label htmlFor={inputId} className="mb-1 block text-[13px] font-medium text-ink-700">
-        {label}
-      </label>
-      <input
-        id={inputId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy || undefined}
-        className={`${CONTROL} ${error ? 'border-danger' : 'border-line-200'}`}
-        {...rest}
-      />
+    <>
       {hint && !error && (
-        <p id={`${inputId}-hint`} className="mt-1 text-xs text-ink-500">
+        <p id={`${id}-hint`} className="dash-field-hint">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${inputId}-error`} className="mt-1 text-xs font-medium text-danger">
+        <p id={`${id}-error`} className="dash-field-error">
           {error}
         </p>
       )}
+    </>
+  );
+}
+
+function describedBy(id: string, hint?: string, error?: string): string | undefined {
+  return [error ? `${id}-error` : null, hint && !error ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined;
+}
+
+export interface TextFieldProps extends FieldShellProps, InputHTMLAttributes<HTMLInputElement> {}
+
+/** Labeled text-like input with inline error text wired for assistive tech (guide §9.2). */
+export function TextField({ label, error, hint, id, className = '', ...rest }: TextFieldProps): ReactElement {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  return (
+    <div className={className}>
+      <label htmlFor={inputId}>{label}</label>
+      <input
+        id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(inputId, hint, error)}
+        {...rest}
+      />
+      <FieldMessages id={inputId} hint={hint} error={error} />
     </div>
   );
 }
@@ -60,17 +65,13 @@ export function SelectField({
 }: SelectFieldProps): ReactElement {
   const autoId = useId();
   const selectId = id ?? autoId;
-  const describedBy = [error ? `${selectId}-error` : null, hint ? `${selectId}-hint` : null].filter(Boolean).join(' ');
   return (
     <div className={className}>
-      <label htmlFor={selectId} className="mb-1 block text-[13px] font-medium text-ink-700">
-        {label}
-      </label>
+      <label htmlFor={selectId}>{label}</label>
       <select
         id={selectId}
         aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy || undefined}
-        className={`${CONTROL} ${error ? 'border-danger' : 'border-line-200'}`}
+        aria-describedby={describedBy(selectId, hint, error)}
         {...rest}
       >
         {placeholder !== undefined && <option value="">{placeholder}</option>}
@@ -80,16 +81,7 @@ export function SelectField({
           </option>
         ))}
       </select>
-      {hint && !error && (
-        <p id={`${selectId}-hint`} className="mt-1 text-xs text-ink-500">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${selectId}-error`} className="mt-1 text-xs font-medium text-danger">
-          {error}
-        </p>
-      )}
+      <FieldMessages id={selectId} hint={hint} error={error} />
     </div>
   );
 }

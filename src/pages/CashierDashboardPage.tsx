@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Repeat, Truck } from 'lucide-react';
+import { ArrowRight, Download, FileSpreadsheet, Receipt, Repeat, Truck } from 'lucide-react';
 
 import { Button } from '@/components/common/Button';
 import { TextField } from '@/components/common/Field';
@@ -16,7 +16,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useMutation } from '@/hooks/useMutation';
 import { useQuery } from '@/hooks/useQuery';
 import { useToast } from '@/hooks/useToast';
-import { Panel } from '@/pages/DashboardPage';
+import { Panel } from '@/components/common/Panel';
 import {
   allowedChoices,
   SUBSCRIPTION_STATE_CHOICES,
@@ -60,10 +60,10 @@ function ReportButton({
     }
   });
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+    <li className="dash-operation flex-wrap">
       <div className="min-w-0">
-        <p className="font-medium">{report.title}</p>
-        <p className="text-[13px] text-ink-700">{report.description}</p>
+        <p className="m-0">{report.title}</p>
+        <p className="m-0 text-[13px] font-normal text-muted">{report.description}</p>
       </div>
       <Button
         loading={mutation.isPending}
@@ -105,23 +105,17 @@ function ReportsPanel(): ReactElement {
     <Panel
       title="Reports and exports"
       description="Download billing data for a month or a whole year. Files cover the selected period only."
+      icon={<FileSpreadsheet size={17} />}
+      tone="teal"
     >
-      <div className="flex flex-wrap items-end gap-3 border-b border-line-200 px-4 py-3">
-        <div role="group" aria-label="Report period" className="flex gap-2">
-          <Button
-            variant={period === 'monthly' ? 'primary' : 'secondary'}
-            aria-pressed={period === 'monthly'}
-            onClick={() => setPeriod('monthly')}
-          >
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <div role="group" aria-label="Report period" className="dash-tabs mb-0!">
+          <button type="button" aria-pressed={period === 'monthly'} onClick={() => setPeriod('monthly')}>
             Monthly
-          </Button>
-          <Button
-            variant={period === 'annual' ? 'primary' : 'secondary'}
-            aria-pressed={period === 'annual'}
-            onClick={() => setPeriod('annual')}
-          >
+          </button>
+          <button type="button" aria-pressed={period === 'annual'} onClick={() => setPeriod('annual')}>
             Annual
-          </Button>
+          </button>
         </div>
         {period === 'monthly' ? (
           <TextField
@@ -144,9 +138,11 @@ function ReportsPanel(): ReactElement {
         )}
       </div>
       {!range && (
-        <p className="px-4 py-2 text-sm text-danger">Choose a valid {period === 'monthly' ? 'month' : 'year'}.</p>
+        <p role="alert" className="error mb-3">
+          Choose a valid {period === 'monthly' ? 'month' : 'year'}.
+        </p>
       )}
-      <ul className="divide-y divide-line-200">
+      <ul className="dash-operations">
         {REPORTS.map((r) => (
           <ReportButton key={r.key} report={r} range={range} label={label} />
         ))}
@@ -164,6 +160,7 @@ function BillingQueue(): ReactElement {
       title="Lapsed subscriptions"
       description="Ended subscriptions that can be reactivated after payment."
       link={{ to: '/cashier/subscriptions?active=ended', label: 'View all' }}
+      icon={<Repeat size={17} />}
     >
       {!data && status === 'loading' ? (
         <TableSkeleton rows={3} columns={3} />
@@ -172,12 +169,15 @@ function BillingQueue(): ReactElement {
       ) : data && data.results.length === 0 ? (
         <EmptyState compact title="No lapsed subscriptions" description="Every subscription is active." />
       ) : (
-        <ul className="divide-y divide-line-200">
+        <ul className="dash-list">
           {data?.results.map((s: Subscription) => (
-            <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-              <div>
-                <p className="font-medium tabular-nums">{formatPhone(s.phone)}</p>
-                <p className="text-[13px] text-ink-700">
+            <li
+              key={s.id}
+              className="flex flex-wrap items-center justify-between gap-2 border-t border-stroke py-3 first:border-t-0 first:pt-0"
+            >
+              <div className="min-w-0">
+                <p className="m-0 font-bold tabular-nums">{formatPhone(s.phone)}</p>
+                <p className="m-0 text-[13px] text-muted">
                   {s.plan} · ended {s.end_date ? formatJubaDate(s.end_date) : '—'} ·{' '}
                   {formatAmount(s.amount, s.currency)}
                 </p>
@@ -225,36 +225,53 @@ export function CashierDashboardPage(): ReactElement {
   return (
     <>
       <PageHeader title="Billing" description="Subscriptions, payments, receipts and billing reports." />
-      <div className="space-y-6">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="dash-stack">
+        <section className="dash-metrics cols-3 mb-0!" aria-label="Key figures">
           <CountCard
             label="Active subscriptions"
             hint="Currently paid up"
-            icon={<Repeat className="size-5" aria-hidden="true" />}
+            tone="teal"
+            to="/cashier/subscriptions?active=active"
+            icon={<Repeat size={19} aria-hidden="true" />}
             fetchCount={(s) => countOf(subscriptionService, { active: 'active' }, s)}
           />
           <CountCard
             label="Lapsed subscriptions"
             hint="Waiting to be reactivated"
-            icon={<Repeat className="size-5" aria-hidden="true" />}
+            tone="lime"
+            to="/cashier/subscriptions?active=ended"
+            icon={<Repeat size={19} aria-hidden="true" />}
             fetchCount={(s) => countOf(subscriptionService, { active: 'ended' }, s)}
           />
           <CountCard
             label="Scheduled pickups"
             hint="All pickups with an amount charged"
-            icon={<Truck className="size-5" aria-hidden="true" />}
+            to="/cashier/scheduled-waste"
+            icon={<Truck size={19} aria-hidden="true" />}
             fetchCount={(s) => countOf(wastePickupService, {}, s)}
           />
-        </div>
-        <div className="flex flex-wrap gap-3 text-sm font-medium">
-          <Link className="text-brand-700 hover:underline" to="/cashier/subscriptions">
-            Register, renew or reactivate subscriptions
-          </Link>
-          <Link className="text-brand-700 hover:underline" to="/cashier/scheduled-waste">
-            Pickup payments and receipts
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        </section>
+        <ul className="dash-operations dash-grid cols-2" aria-label="Quick actions">
+          <li>
+            <Link className="dash-operation" to="/cashier/subscriptions">
+              <span className="flex items-center gap-3">
+                <Repeat size={18} aria-hidden="true" />
+                Register, renew or reactivate subscriptions
+              </span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </li>
+          <li>
+            <Link className="dash-operation" to="/cashier/scheduled-waste">
+              <span className="flex items-center gap-3">
+                <Receipt size={18} aria-hidden="true" />
+                Pickup payments and receipts
+              </span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </li>
+        </ul>
+        <div className="dash-grid cols-2">
           <BillingQueue />
           <ReportsPanel />
         </div>

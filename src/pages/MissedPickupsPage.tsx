@@ -40,7 +40,6 @@ export function MissedPickupsPage(): ReactElement {
     <RecordListPage<MissedPickup>
       title="Missed pickups"
       description="Review resident reports of missed collections and resolve them."
-      breadcrumb={[{ label: 'Collections' }, { label: 'Missed pickups' }]}
       label="Missed pickups"
       service={missedPickupService}
       filterFields={FILTERS}
