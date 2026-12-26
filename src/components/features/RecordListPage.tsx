@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Eye, Loader2, RefreshCw } from 'lucide-react';
 
@@ -13,6 +13,7 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { Pagination } from '@/components/common/Pagination';
 import { RecordDetailDrawer } from '@/components/common/RecordDetailDrawer';
 import { EmptyState, ErrorState, NoResultsState, PermissionNotice } from '@/components/common/States';
+import { AttentionRefreshContext } from '@/contexts/attentionContext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useQuery } from '@/hooks/useQuery';
 import { useUrlFilters } from '@/hooks/useUrlFilters';
@@ -21,6 +22,7 @@ import { formatJubaTime } from '@/utils/formatters';
 import { getPageSize } from '@/utils/preferences';
 
 export interface RowContext {
+  /** Reloads this list and the bell counts. */
   refetch: () => void;
 }
 
@@ -71,7 +73,15 @@ export function RecordListPage<T extends { id: number }>({
     service.list({ page, pageSize, filters: apiFilters }, signal),
   );
   const { data, error, status, updatedAt, refetch } = query;
-  const context: RowContext = { refetch };
+  const refreshAttention = useContext(AttentionRefreshContext);
+  const context: RowContext = {
+    refetch: () => {
+      refetch();
+      refreshAttention();
+    },
+  };
+  // The API answers 404 for a page past the end, e.g. after the last row on it stops matching.
+  const pastEnd = page > 1 && error?.kind === 'not_found';
 
   const actionsFor = (row: T): ReactNode => (
     <>
@@ -92,7 +102,15 @@ export function RecordListPage<T extends { id: number }>({
   const hasActions = Boolean(detail || renderActions);
 
   let body: ReactElement;
-  if (!data && status === 'loading') {
+  if (pastEnd || (data && data.count > 0 && data.results.length === 0)) {
+    body = (
+      <EmptyState
+        title="This page is past the last record"
+        description="The records changed since this page was opened."
+        action={<Button onClick={() => setPage(1)}>Go to first page</Button>}
+      />
+    );
+  } else if (!data && status === 'loading') {
     body = <TableSkeleton columns={Math.min(columns.length, 6)} />;
   } else if (!data && error) {
     body =
@@ -113,14 +131,6 @@ export function RecordListPage<T extends { id: number }>({
       <NoResultsState onClear={clear} />
     ) : (
       <EmptyState title={emptyTitle} description={emptyDescription} />
-    );
-  } else if (data && data.results.length === 0) {
-    body = (
-      <EmptyState
-        title="This page is past the last record"
-        description="The records changed since this page was opened."
-        action={<Button onClick={() => setPage(1)}>Go to first page</Button>}
-      />
     );
   } else if (data) {
     body = (
@@ -179,7 +189,7 @@ export function RecordListPage<T extends { id: number }>({
             </div>
           ) : null}
 
-          {data && error && (
+          {data && error && !pastEnd && (
             <div role="alert" className="notice m-3">
               <p>
                 {error.kind === 'network' || error.kind === 'timeout'

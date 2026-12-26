@@ -68,12 +68,16 @@ export interface Feedback {
   created_at: string;
 }
 
-export type MessageType = 'scheduled' | 'missed' | 'subscription';
+export type MessageType = 'scheduled' | 'missed' | 'subscription' | 'dustbinapplication';
 
 export interface PortalMessage {
   id: number;
-  message_type: MessageType;
+  /** Normally a MessageType; the server may add others. */
+  message_type: string;
+  /** Id in the resource that message_type points to. That record may have been deleted. */
+  related_id: number;
   phone: string | null;
+  /** Display text only: wording varies and old messages can be wrong. Never parse it. */
   content: string;
   created_at: string;
   is_read: boolean;

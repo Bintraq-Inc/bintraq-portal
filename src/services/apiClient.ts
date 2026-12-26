@@ -43,9 +43,15 @@ interface RequestOptions {
   responseType?: 'json' | 'blob';
 }
 
-function readCookie(name: string): string | null {
-  const match = document.cookie.split('; ').find((c) => c.startsWith(`${name}=`));
-  return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
+/** Kept in memory only: the csrftoken cookie belongs to the API host, which may not be this one. */
+let csrfToken: string | null = null;
+
+/** Fetches a new CSRF token. Needed again after login, which invalidates the previous token. */
+export async function refreshCsrfToken(signal?: AbortSignal): Promise<void> {
+  csrfToken = null;
+  const body = await send<{ csrfToken?: string }>('/auth/csrf/', { signal });
+  if (!body?.csrfToken) throw new ApiError('unknown', 'The server did not send a security token. Please try again.');
+  csrfToken = body.csrfToken;
 }
 
 function buildUrl(path: string, query?: RequestOptions['query']): string {
@@ -100,12 +106,13 @@ async function parseError(response: Response): Promise<ApiError> {
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (options.method && options.method !== 'GET' && !csrfToken) await refreshCsrfToken(options.signal);
   try {
     return await send<T>(path, options);
   } catch (error) {
     if (!(error instanceof ApiError) || error.kind !== 'csrf') throw error;
-    // Django rotated or lost the CSRF cookie: refetch it and retry once.
-    await send<void>('/auth/csrf/', { signal: options.signal });
+    // The token was rotated (e.g. a login in another tab): fetch a new one and retry once.
+    await refreshCsrfToken(options.signal);
     try {
       return await send<T>(path, options);
     } catch (retryError) {
@@ -130,10 +137,7 @@ async function send<T>(path: string, options: RequestOptions): Promise<T> {
 
   const headers: Record<string, string> = { Accept: responseType === 'json' ? 'application/json' : '*/*' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  if (method !== 'GET') {
-    const csrf = readCookie('csrftoken');
-    if (csrf) headers['X-CSRFToken'] = csrf;
-  }
+  if (method !== 'GET' && csrfToken) headers['X-CSRFToken'] = csrfToken;
 
   try {
     const response = await fetch(buildUrl(path, query), {

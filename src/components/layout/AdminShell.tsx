@@ -7,6 +7,7 @@ import { AttentionDialog } from '@/components/layout/AttentionDialog';
 import { CommandSearch } from '@/components/layout/CommandSearch';
 import { SidebarNav } from '@/components/layout/SidebarNav';
 import { ThemeSwitch, TopBar } from '@/components/layout/TopBar';
+import { AttentionRefreshContext } from '@/contexts/attentionContext';
 import { useAttention } from '@/hooks/useAttention';
 import { useAuth } from '@/hooks/useAuth';
 import { useDialog } from '@/hooks/useDialog';
@@ -160,7 +161,9 @@ export function AdminShell(): ReactElement {
           attentionTotal={attention.total}
         />
         <main className="dash-content" id="workspace-content" ref={mainRef} tabIndex={-1}>
-          <Outlet />
+          <AttentionRefreshContext value={attention.refetch}>
+            <Outlet />
+          </AttentionRefreshContext>
         </main>
         <footer className="dash-footer">
           <span>Bintraq · Juba, South Sudan</span>
@@ -173,7 +176,13 @@ export function AdminShell(): ReactElement {
 
       <MobileDrawer open={drawerOpen && isDrawerSize} onClose={() => setDrawerOpen(false)} />
       <CommandSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
-      <AttentionDialog open={attentionOpen} items={attention.items} onClose={() => setAttentionOpen(false)} />
+      <AttentionDialog
+        open={attentionOpen}
+        items={attention.items}
+        incomplete={attention.incomplete}
+        onRetry={attention.refetch}
+        onClose={() => setAttentionOpen(false)}
+      />
     </div>
   );
 }

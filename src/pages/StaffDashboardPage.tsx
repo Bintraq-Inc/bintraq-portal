@@ -18,7 +18,7 @@ const TASKS = [
   { to: '/admin/missed-pickups', label: 'Resolve missed pickups' },
   { to: '/admin/applications', label: 'Process dustbin applications' },
   { to: '/admin/feedback', label: 'Answer resident feedback' },
-  { to: '/admin/messages/scheduled', label: 'Read and send messages' },
+  { to: '/admin/messages/scheduled', label: 'Read messages' },
   { to: '/admin/dustbins', label: 'Monitor dustbin sensors' },
 ];
 
@@ -62,22 +62,24 @@ export function StaffDashboardPage(): ReactElement {
             fetchCount={(s) => countOf(feedbackService, {}, s)}
           />
         </section>
-        <Panel
-          title="My tasks"
-          description="Jump straight to the work you handle every day."
-          icon={<ListChecks size={17} />}
-        >
-          <ul className="dash-operations dash-grid cols-2">
-            {TASKS.map((t) => (
-              <li key={t.to}>
-                <Link to={getRoleScopedPath(user?.role ?? 'staff', t.to)} className="dash-operation">
-                  {t.label}
-                  <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Panel>
+        {can('records.edit') && (
+          <Panel
+            title="My tasks"
+            description="Jump straight to the work you handle every day."
+            icon={<ListChecks size={17} />}
+          >
+            <ul className="dash-operations dash-grid cols-2">
+              {TASKS.map((t) => (
+                <li key={t.to}>
+                  <Link to={getRoleScopedPath(user?.role ?? 'staff', t.to)} className="dash-operation">
+                    {t.label}
+                    <ArrowRight size={17} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
         <div className="dash-grid cols-2">
           <OpenMissedPanel />
           {can('monitoring.view') ? (

@@ -63,9 +63,7 @@ function App(): ReactElement {
                   path="/admin/operations"
                   element={
                     <RequireRole roles={['super_admin', 'staff']}>
-                      <RequirePermission permission="records.edit">
-                        <StaffDashboardPage />
-                      </RequirePermission>
+                      <StaffDashboardPage />
                     </RequireRole>
                   }
                 />
@@ -115,6 +113,14 @@ function App(): ReactElement {
                   element={
                     <RequireRole roles={OPERATIONS_ROLES}>
                       <MessagesPage key="missed" messageType="missed" />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="/admin/messages/applications"
+                  element={
+                    <RequireRole roles={OPERATIONS_ROLES}>
+                      <MessagesPage key="applications" messageType="dustbinapplication" />
                     </RequireRole>
                   }
                 />
@@ -195,9 +201,7 @@ function App(): ReactElement {
                   path="/staff/operations"
                   element={
                     <RequireRole roles={['staff']}>
-                      <RequirePermission permission="records.edit">
-                        <StaffDashboardPage />
-                      </RequirePermission>
+                      <StaffDashboardPage />
                     </RequireRole>
                   }
                 />
@@ -246,6 +250,14 @@ function App(): ReactElement {
                   element={
                     <RequireRole roles={['staff']}>
                       <MessagesPage key="missed-staff" messageType="missed" />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="/staff/messages/applications"
+                  element={
+                    <RequireRole roles={['staff']}>
+                      <MessagesPage key="applications-staff" messageType="dustbinapplication" />
                     </RequireRole>
                   }
                 />

@@ -6,7 +6,7 @@ import { TableSkeleton } from '@/components/common/LoadingSkeleton';
 import { ErrorState, PermissionNotice } from '@/components/common/States';
 import { useAuth } from '@/hooks/useAuth';
 import type { Permission, UserRole } from '@/types/Auth.types';
-import { getRoleHomePage } from '@/utils/roleRouting';
+import { getRoleArea, getRoleHomePage } from '@/utils/roleRouting';
 
 /** Blocks unauthenticated users; ended sessions are explained on the sign-in page. */
 export function RequireAuth(): ReactElement {
@@ -50,7 +50,7 @@ export function RequireAuth(): ReactElement {
 export function RequireRole({ roles, children }: { roles: UserRole[]; children: ReactNode }): ReactElement {
   const { user } = useAuth();
   const navigate = useNavigate();
-  if (!user || !roles.includes(user.role)) {
+  if (!user || !roles.includes(getRoleArea(user.role))) {
     return (
       <PermissionNotice
         action={

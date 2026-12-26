@@ -22,6 +22,7 @@ const PERMISSION_LABELS: Record<Permission, string> = {
   'records.edit': 'Edit records and change statuses',
   'records.delete': 'Delete records',
   'monitoring.view': 'View dustbins and bin status logs',
+  'messages.mark_read': 'Mark messages as read',
   'billing.manage': 'Manage subscriptions, payments and billing exports',
 };
 

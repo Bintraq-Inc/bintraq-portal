@@ -1,4 +1,4 @@
-import { apiRequest, ApiError } from '@/services/apiClient';
+import { apiRequest, ApiError, refreshCsrfToken } from '@/services/apiClient';
 import type { AuthUser, LoginCredentials, Permission } from '@/types/Auth.types';
 import { normalizeRole, ROLE_PERMISSIONS } from '@/utils/roleRouting';
 
@@ -30,9 +30,10 @@ export async function getCurrentUser(signal?: AbortSignal): Promise<AuthUser | n
 }
 
 export async function login({ username, password }: LoginCredentials): Promise<AuthUser> {
-  await apiRequest<void>('/auth/csrf/');
+  await refreshCsrfToken();
   await apiRequest<void>('/auth/login/', { method: 'POST', body: { username, password } });
-  // Django rotates the CSRF cookie on login; apiRequest re-reads it per request.
+  // Login replaces the CSRF token; the old one is rejected from here on.
+  await refreshCsrfToken();
   return fromMe(await apiRequest<MeResponse>('/auth/me/'));
 }
 
