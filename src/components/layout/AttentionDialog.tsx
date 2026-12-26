@@ -2,16 +2,21 @@ import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, ChevronRight, X } from 'lucide-react';
 
+import { Button } from '@/components/common/Button';
 import { useDialog } from '@/hooks/useDialog';
 import type { AttentionItem } from '@/hooks/useAttention';
 
 export function AttentionDialog({
   open,
   items,
+  incomplete,
+  onRetry,
   onClose,
 }: {
   open: boolean;
   items: AttentionItem[] | undefined;
+  incomplete: boolean;
+  onRetry: () => void;
   onClose: () => void;
 }): ReactElement {
   const ref = useDialog(open);
@@ -31,16 +36,26 @@ export function AttentionDialog({
               <X size={19} aria-hidden="true" />
             </button>
           </div>
+          {incomplete && (
+            <div role="alert" className="notice mb-3">
+              <p>Some counts could not be loaded.</p>
+              <Button size="sm" onClick={onRetry}>
+                Retry
+              </Button>
+            </div>
+          )}
           {items === undefined ? (
             <p className="dash-note" role="status">
               Loading counts…
             </p>
           ) : items.length === 0 ? (
-            <div className="dash-empty compact" role="status">
-              <CheckCircle2 size={32} aria-hidden="true" />
-              <h3>Nothing needs attention</h3>
-              <p>No pending reports, applications or unread messages.</p>
-            </div>
+            !incomplete && (
+              <div className="dash-empty compact" role="status">
+                <CheckCircle2 size={32} aria-hidden="true" />
+                <h3>Nothing needs attention</h3>
+                <p>No pending reports, applications or unread messages.</p>
+              </div>
+            )
           ) : (
             <ul className="dash-attention-list">
               {items.map((item) => (

@@ -17,7 +17,9 @@ export function useUrlFilters(keys: string[]): UrlFilters {
   const filters = useMemo(() => {
     const out: Record<string, string> = {};
     for (const key of keyList.split('|').filter(Boolean)) {
-      const value = params.get(key);
+      const raw = params.get(key);
+      // The API matches phone numbers exactly as stored, without separators.
+      const value = key === 'phone' ? raw?.replace(/[\s()-]/g, '') : raw;
       if (value) out[key] = value;
     }
     return out;

@@ -3,6 +3,7 @@ import type { ListParams, Page } from '@/types/Api.types';
 
 export interface ResourceService<T extends { id: number }> {
   list(params: ListParams, signal?: AbortSignal): Promise<Page<T>>;
+  get(id: number, signal?: AbortSignal): Promise<T>;
   update(id: number, patch: Partial<T>): Promise<T>;
   remove(id: number): Promise<void>;
   /** Present only for resources with a documented report endpoint. */
@@ -20,6 +21,8 @@ export function createResourceService<T extends { id: number }>(config: Resource
   const service: ResourceService<T> = {
     list: ({ page, pageSize, filters }, signal) =>
       apiRequest<Page<T>>(`${config.path}/`, { query: { ...filters, page, page_size: pageSize }, signal }),
+
+    get: (id, signal) => apiRequest<T>(`${config.path}/${id}/`, { signal }),
 
     update: (id, patch) => apiRequest<T>(`${config.path}/${id}/`, { method: 'PATCH', body: patch }),
 

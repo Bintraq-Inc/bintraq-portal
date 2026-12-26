@@ -17,7 +17,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 
 import type { AuthUser, Permission, UserRole } from '@/types/Auth.types';
-import { getRoleScopedPath } from '@/utils/roleRouting';
+import { getRoleArea, getRoleScopedPath } from '@/utils/roleRouting';
 
 export interface NavItem {
   label: string;
@@ -25,7 +25,7 @@ export interface NavItem {
   icon: LucideIcon;
   /** Items needing a permission still render, but the page shows an access notice without it. */
   permission?: Permission;
-  /** When set, only these roles see the item. */
+  /** When set, only these roles see the item; viewers see what staff see. */
   roles?: UserRole[];
 }
 
@@ -94,6 +94,12 @@ export const NAV_GROUPS: NavGroup[] = [
         roles: ['super_admin', 'staff'],
       },
       {
+        label: 'Application messages',
+        to: '/admin/messages/applications',
+        icon: Mail,
+        roles: ['super_admin', 'staff'],
+      },
+      {
         label: 'Subscription messages',
         to: '/admin/messages/subscriptions',
         icon: Mail,
@@ -140,7 +146,7 @@ export function getVisibleNav(user: AuthUser | null): Array<Omit<NavGroup, 'item
   return NAV_GROUPS.map((group) => ({
     ...group,
     items: group.items
-      .filter((item) => !item.roles || (user !== null && item.roles.includes(user.role)))
+      .filter((item) => !item.roles || (user !== null && item.roles.includes(getRoleArea(user.role))))
       .map((item) => ({
         ...item,
         href: user ? getRoleScopedPath(user.role, item.to) : item.to,

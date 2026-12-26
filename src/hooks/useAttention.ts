@@ -39,6 +39,12 @@ const SOURCES: AttentionSource[] = [
     fetch: (s) => countOf(messageService, { message_type: 'missed', is_read: 'false' }, s),
   },
   {
+    label: 'Unread application messages',
+    to: '/admin/messages/applications',
+    query: { is_read: 'false' },
+    fetch: (s) => countOf(messageService, { message_type: 'dustbinapplication', is_read: 'false' }, s),
+  },
+  {
     label: 'Unread subscription messages',
     to: '/admin/messages/subscriptions',
     query: { is_read: 'false' },
@@ -61,18 +67,33 @@ function sourcesFor(user: AuthUser | null): Array<AttentionSource & { href: stri
   return SOURCES.filter((s) => visible.has(s.to)).map((s) => ({ ...s, href: visible.get(s.to)! }));
 }
 
-/** Counts of open work for the bell; failed sources are left out rather than shown as zero. */
-export function useAttention(): { items: AttentionItem[] | undefined; total: number; refetch: () => void } {
+export interface Attention {
+  items: AttentionItem[] | undefined;
+  /** True when at least one count failed, so the items are incomplete. */
+  incomplete: boolean;
+  total: number;
+  refetch: () => void;
+}
+
+/** Counts of open work for the bell; failed sources are reported as incomplete, not shown as zero. */
+export function useAttention(): Attention {
   const { user } = useAuth();
   const sources = sourcesFor(user);
   const { data, refetch } = useQuery(['attention', user?.role], async (signal) => {
     const counts = await Promise.allSettled(sources.map((s) => s.fetch(signal)));
-    return sources.flatMap((s, i) => {
+    signal.throwIfAborted();
+    const items = sources.flatMap((s, i) => {
       const result = counts[i];
       if (result.status !== 'fulfilled' || result.value === 0) return [];
       const href = `${s.href}?${new URLSearchParams(s.query).toString()}`;
       return [{ label: s.label, href, count: result.value }];
     });
+    return { items, incomplete: counts.some((c) => c.status === 'rejected') };
   });
-  return { items: data, total: data?.reduce((sum, i) => sum + i.count, 0) ?? 0, refetch };
+  return {
+    items: data?.items,
+    incomplete: data?.incomplete ?? false,
+    total: data?.items.reduce((sum, i) => sum + i.count, 0) ?? 0,
+    refetch,
+  };
 }
